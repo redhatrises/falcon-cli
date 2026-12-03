@@ -55,7 +55,7 @@ func ValidateFQLFilter(filter string) error {
 // Note: ClusterCombined and ContainerCombined use the KubernetesProtection gofalcon
 // client but actually call /container-security/* endpoints — they require
 // "Falcon Container Image: Read", NOT "Kubernetes Protection: Read".
-var scopeRequirements = map[string]string{
+var scopeRequirements = map[string]string{ //nolint:gosec // G101: maps operation names to scope labels, not credentials
 	// Assets
 	"CloudSecurityAssetsQueries":     "CSPM Assessment: Read",
 	"CloudSecurityAssetsEntitiesGet": "CSPM Assessment: Read",
@@ -89,6 +89,9 @@ var scopeRequirements = map[string]string{
 	"CombinedImageDetail": "Falcon Container Image: Read",
 	// Vulnerabilities
 	"ReadCombinedVulnerabilities": "Falcon Container Image: Read",
+	// Maintenance tokens
+	"RevealUninstallToken": "Sensor Update Policies: Write",
+	"QueryDevicesByFilter": "Hosts: Read",
 }
 
 // cwppOperations are served by cwppcontainersecurityapi. A 403 on these
