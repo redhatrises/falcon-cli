@@ -25,12 +25,15 @@ package e2e_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	openapi "github.com/go-openapi/runtime"
@@ -79,9 +82,14 @@ type route struct {
 // Routes are matched by method + path prefix (first match wins).
 func newMockServer(routes []route) *httptest.Server {
 	mux := http.NewServeMux()
+	mux.Handle("/", mockHandler(routes))
+	return httptest.NewServer(mux)
+}
 
-	// Fallback handler for unmatched routes
-	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+// mockHandler replays the fixture of the first route matching the request
+// method and path prefix, and returns 404 when no route matches.
+func mockHandler(routes []route) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		for _, rt := range routes {
 			if r.Method == rt.method && strings.HasPrefix(r.URL.Path, rt.prefix) {
 				status := rt.status
@@ -99,9 +107,123 @@ func newMockServer(routes []route) *httptest.Server {
 		w.WriteHeader(http.StatusNotFound)
 		_, _ = w.Write([]byte(`{"errors":[{"message":"not found"}]}`))
 	})
-	mux.Handle("/", handler)
-	return httptest.NewServer(mux)
 }
+
+// recordedRequest is a request captured by a recording mock server.
+type recordedRequest struct {
+	method string
+	path   string
+	query  url.Values
+	body   string
+}
+
+// recordedLog collects requests received by a recording mock server.
+type recordedLog struct {
+	mu   sync.Mutex
+	reqs []recordedRequest
+}
+
+// all returns a copy of the recorded requests.
+func (l *recordedLog) all() []recordedRequest {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return append([]recordedRequest(nil), l.reqs...)
+}
+
+// last returns the most recently recorded request.
+func (l *recordedLog) last() recordedRequest {
+	reqs := l.all()
+	Expect(reqs).NotTo(BeEmpty(), "no requests recorded")
+	return reqs[len(reqs)-1]
+}
+
+// newRecordingServer behaves like newMockServer and also records every
+// request so specs can assert on the query string and body that were sent.
+func newRecordingServer(routes []route) (*httptest.Server, *recordedLog) {
+	log := &recordedLog{}
+	inner := mockHandler(routes)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		log.mu.Lock()
+		log.reqs = append(log.reqs, recordedRequest{
+			method: r.Method,
+			path:   r.URL.Path,
+			query:  r.URL.Query(),
+			body:   string(body),
+		})
+		log.mu.Unlock()
+		inner.ServeHTTP(w, r)
+	}))
+	return server, log
+}
+
+// expectAPIError asserts that err is the HandleAPIError message for the given
+// operation and that the raw gofalcon error text was not leaked to the user.
+func expectAPIError(err error, operation string, fragments ...string) {
+	GinkgoHelper()
+	Expect(err).To(HaveOccurred())
+	msg := err.Error()
+	Expect(msg).To(HavePrefix(operation + ": "))
+	for _, frag := range fragments {
+		Expect(msg).To(ContainSubstring(frag))
+	}
+	Expect(msg).NotTo(HavePrefix(operation+": ["), "raw gofalcon error was passed through")
+}
+
+// parseJSONArray decodes --output json and fails the spec if it is not an
+// array of objects.
+func parseJSONArray(out string) []map[string]any {
+	GinkgoHelper()
+	var items []map[string]any
+	Expect(json.Unmarshal([]byte(out), &items)).To(Succeed(), out)
+	return items
+}
+
+// tableRows splits table output into rows of whitespace-separated cells,
+// dropping blank lines. Cell values in fixtures never contain spaces when a
+// spec relies on cell positions.
+func tableRows(out string) [][]string {
+	var rows [][]string
+	for line := range strings.SplitSeq(out, "\n") {
+		if fields := strings.Fields(line); len(fields) > 0 {
+			rows = append(rows, fields)
+		}
+	}
+	return rows
+}
+
+// expectRows asserts that table output consists of exactly the given rows,
+// header first.
+func expectRows(out string, rows ...[]string) {
+	GinkgoHelper()
+	Expect(tableRows(out)).To(Equal(rows), out)
+}
+
+// apiErrorCase is one command run against an endpoint that fails.
+type apiErrorCase struct {
+	args      []string
+	routes    []route
+	operation string
+	fragment  string
+}
+
+// runAPIErrorCase runs the command and asserts that the failure is reported
+// through HandleAPIError for the expected operation.
+func runAPIErrorCase(c apiErrorCase) {
+	server := newMockServer(c.routes)
+	defer server.Close()
+	f, stdout := newTestFactory(server)
+
+	_, err := runFCS(f, stdout, c.args...)
+	expectAPIError(err, c.operation, c.fragment)
+}
+
+const (
+	serverErrorMsg = "Falcon API server error"
+	notFoundMsg    = "resource not found (HTTP 404)"
+	featureMsg     = "feature not available (HTTP 404)"
+	badRequestMsg  = "bad request (HTTP 400)"
+)
 
 // newTestFactory creates a Factory wired to the given httptest.Server.
 // Returns the factory and the stdout buffer for assertion.

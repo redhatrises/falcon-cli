@@ -1,0 +1,27 @@
+{
+  "meta": {"query_time": 0.022, "trace_id": "00000000-0000-4000-8000-000000000050"},
+  "errors": [],
+  "resources": [
+    {
+      "ID": 201,
+      "tenant_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "tenant_name": "Contoso",
+      "subscription_id": "11111111-2222-4333-8444-555555555555",
+      "account_type": "commercial",
+      "client_id": "99999999-8888-4777-8666-555555555555",
+      "status": "Event_DiscoverySuccessfulAndIOMEnabled",
+      "conditions": [
+        {"status": "Healthy", "type": "Ready", "feature": "iom"}
+      ]
+    },
+    {
+      "ID": 202,
+      "tenant_id": "ffffffff-eeee-4ddd-8ccc-bbbbbbbbbbbb",
+      "tenant_name": "Fabrikam",
+      "subscription_id": "66666666-7777-4888-8999-000000000000",
+      "account_type": "gov",
+      "client_id": "12121212-3434-4565-8787-909090909090",
+      "conditions": []
+    }
+  ]
+}

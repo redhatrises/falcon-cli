@@ -1,0 +1,16 @@
+{
+  "meta": {"query_time": 0.010, "trace_id": "00000000-0000-4000-8000-000000000014"},
+  "errors": [],
+  "resources": [
+    {
+      "uuid": "ovr-11111111-2222-3333-4444-555555555555",
+      "rule_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "override_type": "disable",
+      "crn": "arn:aws:iam::111122223333:root",
+      "target_region": "us-east-1",
+      "reason": "Not applicable",
+      "user_id": "user-0001",
+      "created_at": "2026-03-05T00:00:00.000Z"
+    }
+  ]
+}

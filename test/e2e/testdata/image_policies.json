@@ -1,0 +1,24 @@
+{
+  "meta": {"query_time": 0.014, "trace_id": "00000000-0000-4000-8000-000000000030"},
+  "errors": [],
+  "resources": [
+    {
+      "policy_id": "iap-00000000-0000-0000-0000-000000000001",
+      "name": "Production Images",
+      "description": "Block critical CVEs in prod",
+      "is_enabled": true,
+      "precedence": 1,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-03-01T00:00:00Z"
+    },
+    {
+      "policy_id": "iap-00000000-0000-0000-0000-000000000002",
+      "name": "Dev Images",
+      "description": "Warn only",
+      "is_enabled": false,
+      "precedence": 2,
+      "created_at": "2026-01-02T00:00:00Z",
+      "updated_at": "2026-02-15T00:00:00Z"
+    }
+  ]
+}

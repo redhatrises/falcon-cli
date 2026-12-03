@@ -1,0 +1,26 @@
+{
+  "meta": {"query_time": 0.031, "trace_id": "00000000-0000-4000-8000-000000000004", "pagination": {"offset": 0, "limit": 100, "total": 2}},
+  "errors": [],
+  "resources": [
+    {
+      "detection_id": "det-7a1b2c3d",
+      "detection_name": "CryptoMinerBinary",
+      "detection_severity": "critical",
+      "detection_type": "malware",
+      "description": "Known cryptocurrency miner found in image layer",
+      "images_impacted": 3,
+      "containers_impacted": 12,
+      "last_detected": "2026-03-10T04:20:00Z"
+    },
+    {
+      "detection_id": "det-9e8f7a6b",
+      "detection_name": "RunAsRootUser",
+      "detection_severity": "medium",
+      "detection_type": "misconfiguration",
+      "description": "Image configured to run as root",
+      "images_impacted": 7,
+      "containers_impacted": null,
+      "last_detected": "2026-03-09T22:05:00Z"
+    }
+  ]
+}

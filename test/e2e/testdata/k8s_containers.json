@@ -1,0 +1,32 @@
+{
+  "meta": {"query_time": 0.018, "trace_id": "00000000-0000-4000-8000-000000000002", "pagination": {"offset": 0, "limit": 25, "total": 2}},
+  "errors": [],
+  "resources": [
+    {
+      "container_id": "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+      "container_name": "payments-api",
+      "cluster_name": "prod-eks-us-east-1",
+      "cluster_id": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "namespace": "payments",
+      "container_image_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "cloud_name": "aws",
+      "cloud_region": "us-east-1",
+      "first_seen": "2026-03-01T10:00:00Z",
+      "pod_name": "payments-api-7d9c8b6f5-abcde",
+      "running_status": true
+    },
+    {
+      "container_id": "deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+      "container_name": "frontend",
+      "cluster_name": "staging-aks-westeurope",
+      "cluster_id": "0f9e8d7c6b5a49382716f5e4d3c2b1a0",
+      "namespace": "web",
+      "container_image_id": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "cloud_name": "azure",
+      "cloud_region": "westeurope",
+      "first_seen": "2026-03-02T11:00:00Z",
+      "pod_name": "frontend-5c7d8e9f0-fghij",
+      "running_status": true
+    }
+  ]
+}

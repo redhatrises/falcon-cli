@@ -1,0 +1,46 @@
+{
+  "meta": {"query_time": 0.013, "trace_id": "00000000-0000-4000-8000-000000000011"},
+  "errors": [],
+  "resources": [
+    {
+      "uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "name": "S3 bucket without default encryption",
+      "short_code": 1042,
+      "severity": 3,
+      "provider": "AWS",
+      "origin": "Default",
+      "domain": "CSPM",
+      "subdomain": "IOM",
+      "scope_type": "resource",
+      "description": "Checks that S3 buckets enable default server-side encryption",
+      "logic": "input.encryption.enabled == false",
+      "logic_format": "rego",
+      "resource_types": [{"resource_type": "AWS::S3::Bucket", "service": "S3"}],
+      "auto_remediable": false,
+      "cloneable": true,
+      "visible": true,
+      "created_at": "2025-11-01T00:00:00.000Z",
+      "updated_at": "2026-02-01T00:00:00.000Z"
+    },
+    {
+      "uuid": "9b2f1e7d-1c3a-4e5b-8d6f-0a1b2c3d4e5f",
+      "name": "Custom: storage account public access",
+      "short_code": 50001,
+      "severity": 4,
+      "provider": "Azure",
+      "origin": "Custom",
+      "domain": "CSPM",
+      "subdomain": "IOM",
+      "scope_type": "resource",
+      "description": "Flags storage accounts that allow blob public access",
+      "logic": "input.allow_blob_public_access == true",
+      "logic_format": "rego",
+      "resource_types": [{"resource_type": "Microsoft.Storage/storageAccounts", "service": "Storage"}],
+      "auto_remediable": false,
+      "cloneable": false,
+      "visible": true,
+      "created_at": "2026-03-01T00:00:00.000Z",
+      "updated_at": "2026-03-02T00:00:00.000Z"
+    }
+  ]
+}

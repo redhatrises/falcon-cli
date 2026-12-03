@@ -1,0 +1,15 @@
+{
+  "meta": {"query_time": 0.012, "trace_id": "00000000-0000-4000-8000-000000000022"},
+  "errors": [],
+  "resources": [
+    {
+      "uuid": "ctl-0003",
+      "code": "ACME-DP-02",
+      "name": "Encryption in transit",
+      "authority": "ACME",
+      "section_name": "Data Protection",
+      "requirement": "DP-02",
+      "origin": "Custom"
+    }
+  ]
+}

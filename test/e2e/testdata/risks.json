@@ -1,0 +1,36 @@
+{
+  "meta": {"query_time": 0.051, "trace_id": "00000000-0000-4000-8000-000000000007", "pagination": {"offset": 0, "limit": 100, "total": 2}},
+  "errors": [],
+  "resources": [
+    {
+      "id": "risk-aws-0001",
+      "severity": "Critical",
+      "rule_name": "EC2 instance exposed to internet with critical CVE",
+      "rule_id": "rule-0001",
+      "rule_description": "Internet-exposed instance has an exploitable vulnerability",
+      "provider": "aws",
+      "status": "Open",
+      "account_id": "111122223333",
+      "account_name": "prod",
+      "asset_id": "i-0abc1234def567890",
+      "asset_name": "bastion-1",
+      "crn": "arn:aws:ec2:us-east-1:111122223333:instance/i-0abc1234def567890",
+      "first_seen": "2026-02-14T07:08:09Z"
+    },
+    {
+      "id": "risk-gcp-0002",
+      "severity": "Medium",
+      "rule_name": "Service account with owner role",
+      "rule_id": "rule-0002",
+      "rule_description": "Service account holds primitive owner role",
+      "provider": "gcp",
+      "status": "Resolved",
+      "account_id": "example-project-123",
+      "account_name": "analytics",
+      "asset_id": "sa-analytics@example-project-123.iam.gserviceaccount.com",
+      "asset_name": "sa-analytics",
+      "crn": "//iam.googleapis.com/projects/example-project-123/serviceAccounts/sa-analytics",
+      "first_seen": "2026-01-30T19:00:00Z"
+    }
+  ]
+}

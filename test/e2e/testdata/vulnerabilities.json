@@ -1,0 +1,28 @@
+{
+  "meta": {"query_time": 0.044, "trace_id": "00000000-0000-4000-8000-000000000005", "pagination": {"offset": 0, "limit": 25, "total": 2}},
+  "errors": [],
+  "resources": [
+    {
+      "cve_id": "CVE-2024-3094",
+      "severity": "CRITICAL",
+      "cvss_score": 10.0,
+      "description": "Malicious code in xz upstream tarballs",
+      "images_impacted": 4,
+      "containers_impacted": 9,
+      "remediation_available": true,
+      "exploited_status": 90,
+      "exploited_status_string": "Actively used"
+    },
+    {
+      "cve_id": "CVE-2023-44487",
+      "severity": "HIGH",
+      "cvss_score": 7.5,
+      "description": "HTTP/2 rapid reset",
+      "images_impacted": 2,
+      "containers_impacted": 0,
+      "remediation_available": false,
+      "exploited_status": 0,
+      "exploited_status_string": "Unproven"
+    }
+  ]
+}

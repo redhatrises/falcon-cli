@@ -1,0 +1,25 @@
+{
+  "meta": {"query_time": 0.012, "trace_id": "00000000-0000-4000-8000-000000000021"},
+  "errors": [],
+  "resources": [
+    {
+      "uuid": "ctl-0001",
+      "code": "CIS-1.4",
+      "name": "Ensure no root account access key exists",
+      "authority": "CIS",
+      "section_name": "Identity and Access Management",
+      "requirement": "1.4",
+      "origin": "Default",
+      "description": "Root access keys must be removed"
+    },
+    {
+      "uuid": "ctl-0002",
+      "code": "ACME-DP-01",
+      "name": "Encryption at rest",
+      "authority": "ACME",
+      "section_name": "Data Protection",
+      "requirement": "DP-01",
+      "origin": "Custom"
+    }
+  ]
+}

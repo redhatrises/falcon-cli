@@ -1,0 +1,32 @@
+{
+  "meta": {"query_time": 0.019, "trace_id": "00000000-0000-4000-8000-000000000041"},
+  "errors": [],
+  "resources": [
+    {
+      "ID": 101,
+      "CreatedAt": "2026-01-01T00:00:00Z",
+      "UpdatedAt": "2026-03-01T00:00:00Z",
+      "account_id": "111122223333",
+      "account_name": "prod-payments",
+      "account_type": "commercial",
+      "environment": "production",
+      "cspm_enabled": true,
+      "organization_id": "o-exampleorg1",
+      "registration_status": "Registered",
+      "conditions": [
+        {"feature": "cspm", "status": "True", "type": "Ready", "is_visible": true}
+      ]
+    },
+    {
+      "ID": 102,
+      "CreatedAt": "2026-01-02T00:00:00Z",
+      "UpdatedAt": "2026-03-02T00:00:00Z",
+      "account_id": "444455556666",
+      "account_name": "sandbox",
+      "account_type": "commercial",
+      "environment": "development",
+      "cspm_enabled": false,
+      "conditions": []
+    }
+  ]
+}

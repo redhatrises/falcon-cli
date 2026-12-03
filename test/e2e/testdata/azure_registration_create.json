@@ -1,0 +1,11 @@
+{
+  "meta": {"query_time": 0.030, "trace_id": "00000000-0000-4000-8000-000000000051"},
+  "errors": [],
+  "resources": [
+    {
+      "tenant_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "account_type": "commercial",
+      "environment": "commercial"
+    }
+  ]
+}

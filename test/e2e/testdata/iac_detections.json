@@ -1,0 +1,44 @@
+{
+  "meta": {"query_time": 0.027, "trace_id": "00000000-0000-4000-8000-000000000006", "pagination": {"offset": 0, "limit": 25, "total": 2}},
+  "errors": [],
+  "resources": [
+    {
+      "detection_uuid": "iac-det-0001",
+      "resource_type": "aws_s3_bucket",
+      "resource_name": "logs_bucket",
+      "file_name": "terraform/storage/main.tf",
+      "misconfigured_line": 42,
+      "project_name": "infra-live",
+      "last_detected": "2026-03-12T15:30:00.000Z",
+      "rule": {
+        "rule_uuid": "rule-s3-public-read",
+        "rule_name": "S3 bucket allows public read",
+        "cloud_provider": "AWS",
+        "platform": "terraform",
+        "rule_category": "Storage",
+        "rule_type": "Misconfiguration",
+        "service": "S3",
+        "severity": 3
+      }
+    },
+    {
+      "detection_uuid": "iac-det-0002",
+      "resource_type": "Microsoft.Storage/storageAccounts",
+      "resource_name": "stdiag",
+      "file_name": "bicep/diag.bicep",
+      "misconfigured_line": 7,
+      "project_name": "infra-live",
+      "last_detected": "2026-03-11T08:00:00.000Z",
+      "rule": {
+        "rule_uuid": "rule-azure-https-only",
+        "rule_name": "Storage account does not enforce HTTPS",
+        "cloud_provider": "Azure",
+        "platform": "bicep",
+        "rule_category": "Storage",
+        "rule_type": "Misconfiguration",
+        "service": "Storage",
+        "severity": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {"query_time": 0.012, "trace_id": "00000000-0000-4000-8000-000000000052"},
+  "errors": [],
+  "resources": [
+    {"tenant_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"}
+  ]
+}

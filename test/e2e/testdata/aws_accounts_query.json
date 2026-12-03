@@ -1,0 +1,5 @@
+{
+  "meta": {"query_time": 0.008, "trace_id": "00000000-0000-4000-8000-000000000040", "pagination": {"offset": 0, "limit": 100, "total": 2}},
+  "errors": [],
+  "resources": ["111122223333", "444455556666"]
+}

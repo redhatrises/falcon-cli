@@ -1,0 +1,15 @@
+{
+  "meta": {"query_time": 0.014, "trace_id": "00000000-0000-4000-8000-000000000031"},
+  "errors": [],
+  "resources": [
+    {
+      "policy_id": "iap-00000000-0000-0000-0000-000000000003",
+      "name": "Staging Images",
+      "description": "Policy for staging",
+      "is_enabled": true,
+      "precedence": 3,
+      "created_at": "2026-03-20T00:00:00Z",
+      "updated_at": "2026-03-20T00:00:00Z"
+    }
+  ]
+}

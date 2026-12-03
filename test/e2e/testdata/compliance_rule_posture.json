@@ -1,0 +1,18 @@
+{
+  "meta": {"query_time": 0.033, "trace_id": "00000000-0000-4000-8000-000000000024"},
+  "errors": [],
+  "resources": [
+    {
+      "id": "ctl-0001",
+      "name": "Ensure no root account access key exists",
+      "provider": "aws",
+      "posture": {"passing": 18, "failing": 2, "suppressed": 1, "score": 90}
+    },
+    {
+      "id": "ctl-0002",
+      "name": "Encryption at rest",
+      "provider": "azure",
+      "posture": {"passing": 5, "failing": 15, "score": 25}
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "meta": {"query_time": 0.020, "trace_id": "00000000-0000-4000-8000-000000000060"},
+  "errors": [],
+  "resources": [
+    {
+      "ID": 301,
+      "display_name": "Analytics Prod",
+      "project_id": "analytics-prod-123456",
+      "parent_id": "123456789012",
+      "cspm_enabled": true,
+      "conditions": [
+        {"status": "Healthy", "type": "Ready", "feature": "cspm"}
+      ]
+    },
+    {
+      "ID": 302,
+      "display_name": "ML Sandbox",
+      "project_id": "ml-sandbox-654321",
+      "parent_id": "123456789012",
+      "cspm_enabled": false,
+      "conditions": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "meta": {"query_time": 0.031, "trace_id": "00000000-0000-4000-8000-000000000061"},
+  "errors": [],
+  "resources": [
+    {
+      "infra_project_id": "falcon-infra-project",
+      "deployment_method": "service_account",
+      "entity_id": ["123456789012"],
+      "registration_scope": "project"
+    }
+  ]
+}

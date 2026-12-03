@@ -1,0 +1,17 @@
+{
+  "meta": {"query_time": 0.019, "trace_id": "00000000-0000-4000-8000-000000000042"},
+  "errors": [],
+  "resources": [
+    {
+      "ID": 103,
+      "account_id": "777788889999",
+      "account_name": "analytics",
+      "account_type": "commercial",
+      "environment": "production",
+      "cspm_enabled": true,
+      "conditions": [
+        {"feature": "cspm", "status": "True", "type": "Ready", "is_visible": true}
+      ]
+    }
+  ]
+}

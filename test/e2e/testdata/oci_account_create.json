@@ -1,0 +1,9 @@
+{
+  "meta": {"query_time": 0.040, "trace_id": "00000000-0000-4000-8000-000000000071"},
+  "errors": [],
+  "resources": [
+    {
+      "tenancy_ocid": "ocid1.tenancy.oc1..aaaaaaaaexampleexampleexample03"
+    }
+  ]
+}
