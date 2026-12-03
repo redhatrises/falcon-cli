@@ -4,7 +4,7 @@ A command-line interface for working with the CrowdStrike Falcon platform.
 
 ## Description
 
-The CrowdStrike Falcon CLI provides terminal access to Falcon platform APIs. It supports querying and managing cloud security posture (assets, risks, misconfigurations, compliance, Kubernetes resources, IaC scanning, vulnerabilities, and suppression rules), querying Falcon sensor hosts, managing Falcon users and their roles, and authenticating across multiple Falcon clouds and tenants.
+The CrowdStrike Falcon CLI provides terminal access to Falcon platform APIs. It supports querying and managing cloud security posture (assets, risks, misconfigurations, compliance, Kubernetes resources, IaC scanning, vulnerabilities, and suppression rules), querying and network containing Falcon sensor hosts, managing Falcon users and their roles, and authenticating across multiple Falcon clouds and tenants.
 
 Credentials are stored in `~/.falcon/config.yaml` with named profile support. Environment variables prefixed with `FALCON_` are also supported.
 
@@ -37,6 +37,9 @@ falcon fcs kubernetes clusters
 
 # List hosts (requires the Hosts: Read scope)
 falcon hosts list --filter "platform_name:'Linux'"
+
+# Preview which hosts would be network contained (containing requires Hosts: Write)
+falcon hosts contain --filter "tags:'FalconGroupingTags/compromised'" --dry-run
 
 # List Falcon users
 falcon users list

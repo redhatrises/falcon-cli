@@ -72,6 +72,7 @@ var scopeRequirements = map[string]string{
 	// Hosts
 	"CombinedDevicesByFilter": "Hosts: Read",
 	"PostDeviceDetailsV2":     "Hosts: Read",
+	"PerformActionV2":         "Hosts: Write",
 	// User management
 	"QueryUserV1":        "User Management: Read",
 	"RetrieveUsersGETV1": "User Management: Read",
