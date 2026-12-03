@@ -89,6 +89,15 @@ var scopeRequirements = map[string]string{
 	"CombinedImageDetail": "Falcon Container Image: Read",
 	// Vulnerabilities
 	"ReadCombinedVulnerabilities": "Falcon Container Image: Read",
+	// Hosts — used by rtr run --filter to resolve target hosts
+	"CombinedDevicesByFilter": "Hosts: Read",
+	// Real Time Response — batch sessions and commands, by RTR role
+	"BatchInitSessions":       "Real Time Response: Read",
+	"BatchCmd":                "Real Time Response: Read",
+	"BatchActiveResponderCmd": "Real Time Response: Write",
+	"BatchAdminCmd":           "Real Time Response (Admin): Write",
+	"RTRListAllSessions":      "Real Time Response: Read",
+	"RTRListSessions":         "Real Time Response: Read",
 }
 
 // cwppOperations are served by cwppcontainersecurityapi. A 403 on these

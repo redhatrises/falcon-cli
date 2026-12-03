@@ -4,7 +4,7 @@ A command-line interface for working with the CrowdStrike Falcon platform.
 
 ## Description
 
-The CrowdStrike Falcon CLI provides terminal access to Falcon platform APIs. It supports querying and managing cloud security posture (assets, risks, misconfigurations, compliance, Kubernetes resources, IaC scanning, vulnerabilities, and suppression rules), and authenticating across multiple Falcon clouds and tenants.
+The CrowdStrike Falcon CLI provides terminal access to Falcon platform APIs. It supports querying and managing cloud security posture (assets, risks, misconfigurations, compliance, Kubernetes resources, IaC scanning, vulnerabilities, and suppression rules), running Real Time Response (RTR) commands on batches of hosts, and authenticating across multiple Falcon clouds and tenants.
 
 Credentials are stored in `~/.falcon/config.yaml` with named profile support. Environment variables prefixed with `FALCON_` are also supported.
 
@@ -14,6 +14,11 @@ The CLI requires a CrowdStrike API client with appropriate scopes for the comman
 
 > [!NOTE]
 > Run `falcon fcs doctor` to check which scopes your API client currently has and which commands are available.
+
+`falcon rtr run` needs **Real Time Response: Read** for `--level read-only`, **Real Time Response: Write** for `--level active-responder`, and **Real Time Response (Admin): Write** for `--level admin`. Selecting hosts with `--filter` also needs **Hosts: Read**.
+
+> [!WARNING]
+> Even read-only RTR access can read any file or registry key on a host. Grant RTR scopes only to API clients that need them.
 
 ## Usage
 
@@ -34,6 +39,9 @@ falcon fcs risks list
 
 # List Kubernetes clusters
 falcon fcs kubernetes clusters
+
+# Run a read-only RTR command on one host
+falcon rtr run --host <device-id> --command "ps"
 ```
 
 ## Installation

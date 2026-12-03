@@ -13,6 +13,7 @@ falcon <command> <subcommand> [flags]
 | `falcon auth` | Authenticate with the CrowdStrike Falcon API |
 | `falcon auth config` | Configure API credentials |
 | `falcon fcs` | Manage Falcon Cloud Security resources |
+| `falcon rtr` | Run Real Time Response commands on hosts |
 | `falcon version` | Display the CLI version |
 
 ## Falcon Cloud Security (`fcs`) subcommands
@@ -30,6 +31,47 @@ falcon <command> <subcommand> [flags]
 | `fcs vulnerabilities list` | List vulnerabilities |
 | `fcs iac list` | List IaC scan results |
 | `fcs doctor` | Check API client permissions |
+
+## Real Time Response (`rtr`) subcommands
+
+| Subcommand | Description |
+|------------|-------------|
+| `rtr run` | Run an RTR command on one or more hosts through a batch session |
+| `rtr sessions list` | List the RTR sessions created by this API client |
+
+`rtr run` selects hosts with `--host <device-id>` (repeat or comma-separate) or
+with an FQL host filter, `--filter`. The first word of `--command` is the RTR base
+command. `--level` selects the RTR permission level and the batch endpoint that
+is called. The command must be allowed at that level:
+
+| `--level` | Endpoint | Required API scope | Example commands |
+|-----------|----------|--------------------|------------------|
+| `read-only` (default) | `batch-command` | Real Time Response: Read | `ls`, `ps`, `netstat`, `reg query`, `cat` |
+| `active-responder` | `batch-active-responder-command` | Real Time Response: Write | `kill`, `rm`, `cp`, `reg set`, `runscript -CloudFile` |
+| `admin` | `batch-admin-command` | Real Time Response (Admin): Write | `put`, `run`, `runscript -Raw` |
+
+`--filter` also needs the **Hosts: Read** scope. Run `falcon rtr run --help` for the
+full list of commands at each level. `get` (file retrieval) is not supported yet.
+
+RTR commands change state on endpoints. When a run targets more than one host, or
+uses `--filter`, the CLI prints the number of matched hosts to stderr and asks
+for confirmation. Pass `--yes` (`-y`) to skip the prompt. `--yes` is required when
+the terminal cannot prompt, for example in CI or when `FALCON_DISABLE_PROMPT=true`.
+
+Other `rtr run` flags:
+
+```
+      --timeout duration   How long the RTR cloud waits for hosts to answer each request, 1s to 5m (default 30s)
+      --queue-offline      Queue the session and command for hosts that are offline
+      --output string      table (default), json, jsonl, or toon
+```
+
+Table output shows one row per host (`DEVICE_ID`, `HOSTNAME`, `STATUS`, `STDOUT`,
+`STDERR`), with output collapsed onto one line and truncated. Use `--no-truncate`,
+or `--output json`/`jsonl`, for the full stdout and stderr. `STATUS` is
+`complete`, `incomplete` (the host did not finish within `--timeout`), `queued`
+(offline host, with `--queue-offline`), or `error`. The command exits non-zero when
+it fails on every host.
 
 ## Global Flags
 
@@ -135,4 +177,10 @@ falcon fcs compliance frameworks
 
 # Check API client permissions
 falcon fcs doctor
+
+# Run a read-only RTR command on one host
+falcon rtr run --host <device-id> --command "ls C:\Windows\Temp"
+
+# Run an RTR command on every host that matches a filter, without a prompt
+falcon rtr run --filter "platform_name:'Windows'" --command "netstat" --yes --output json
 ```
