@@ -22,20 +22,34 @@ package cmdutil
 
 import (
 	"strings"
+	"time"
 
+	"github.com/crowdstrike/falcon-cli/pkg/fql"
 	"github.com/crowdstrike/falcon-cli/pkg/output"
 	"github.com/spf13/cobra"
 )
 
-// AddFilterFlag adds a --filter flag for FQL expressions and registers a
-// PreRunE that validates the filter syntax before the command runs.
+// AddFilterFlag adds a --filter flag for FQL expressions and a repeatable
+// --where/-w flag for the Field=value shorthand (see `falcon filters`). It
+// registers a PreRunE that validates --filter, compiles the --where terms, and
+// stores the combined FQL expression in p before the command runs.
 func AddFilterFlag(cmd *cobra.Command, p *string) {
 	cmd.Flags().StringVar(p, "filter", "", "FQL filter expression (e.g. \"severity:'HIGH'\")")
+	// StringArray rather than StringSlice so commas inside a term stay part
+	// of a Field=v1,v2 list instead of splitting it into separate terms.
+	var where []string
+	cmd.Flags().StringArrayVarP(&where, "where", "w", nil,
+		"Filter shorthand, repeatable and ANDed (e.g. severity=high, created__GTE=-7d); see 'falcon filters'")
 	prev := cmd.PreRunE
 	cmd.PreRunE = func(cmd *cobra.Command, args []string) error {
 		if err := ValidateFQLFilter(*p); err != nil {
 			return err
 		}
+		compiled, err := fql.Compile(where, time.Now())
+		if err != nil {
+			return err
+		}
+		*p = fql.Combine(*p, compiled)
 		if prev != nil {
 			return prev(cmd, args)
 		}

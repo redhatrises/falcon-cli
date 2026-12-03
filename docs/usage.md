@@ -13,6 +13,7 @@ falcon <command> <subcommand> [flags]
 | `falcon auth` | Authenticate with the CrowdStrike Falcon API |
 | `falcon auth config` | Configure API credentials |
 | `falcon fcs` | Manage Falcon Cloud Security resources |
+| `falcon filters` | Explain the `--where` filter shorthand |
 | `falcon version` | Display the CLI version |
 
 ## Falcon Cloud Security (`fcs`) subcommands
@@ -91,6 +92,37 @@ With `--all`:
 
 The CLI retries a request that gets HTTP 429 (rate limited), a 5xx error, or a network error, up to 3 attempts in total. It waits about 1 second before the first retry and longer before each later one, up to 10 seconds. On a 429 it waits for the time the API gives in `X-RateLimit-RetryAfter`, also up to 10 seconds. Each request, with its retries, times out after 30 seconds. If the last attempt still fails, the command reports the error.
 
+## Filtering
+
+Commands that accept `--filter` take a raw FQL (Falcon Query Language)
+expression. They also accept `--where` (`-w`), a shorthand that the CLI compiles to FQL.
+Repeat `--where` to add conditions; all of them must match (AND). Run `falcon filters`
+for the full guide.
+
+| Shorthand | Meaning | Compiled FQL |
+|-----------|---------|--------------|
+| `Field=value` | equals | `Field:'value'` |
+| `Field=v1,v2` | equals any (OR) | `Field:['v1','v2']` |
+| `Field__NOT=value` | not equal | `Field:!'value'` |
+| `Field__NOT=v1,v2` | equals none | `Field:!['v1','v2']` |
+| `Field__GT=value` / `__GTE` | greater than / or equal | `Field:>'value'` / `Field:>='value'` |
+| `Field__LT=value` / `__LTE` | less than / or equal | `Field:<'value'` / `Field:<='value'` |
+
+- Operator suffixes are case-insensitive. `GT`, `GTE`, `LT`, and `LTE` take one value.
+- Field names are sent unchanged, so use the API's FQL field names.
+- Values are single-quoted for you, and embedded `'` and `\` are escaped.
+- Relative times `-30m`, `-12h`, `-7d`, and `-2w` (minutes, hours, days, weeks) become
+  absolute UTC RFC3339 timestamps counted back from now, e.g. `created_at__GTE=-7d`.
+- With both flags, the result is `<filter>+<where terms>`. A `--filter` that contains an
+  OR (`,`) is wrapped in parentheses first: `(<filter>)+<where terms>`.
+- A malformed term (no `=`, empty field or value, unknown operator) is rejected before
+  any API call, and the error names the term.
+
+```bash
+# High or critical IOMs on AWS from the last week
+falcon fcs iom list -w severity=high,critical -w cloud_provider=aws -w created_at__GTE=-7d
+```
+
 ## Authentication
 
 The CLI uses CrowdStrike API credentials (OAuth2 client ID and secret). Configure them interactively:
@@ -135,4 +167,7 @@ falcon fcs compliance frameworks
 
 # Check API client permissions
 falcon fcs doctor
+
+# Filter with the --where shorthand instead of raw FQL
+falcon fcs iom list --where severity=high,critical -w region__NOT=us-east-1
 ```
