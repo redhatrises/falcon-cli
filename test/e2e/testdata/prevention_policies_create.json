@@ -1,0 +1,21 @@
+{
+  "meta": {"query_time": 0.01, "trace_id": "trace-3", "writes": {"resources_affected": 1}},
+  "errors": [],
+  "resources": [
+    {
+      "id": "bbbb0000000000000000000000000009",
+      "cid": "cid00000000000000000000000000001",
+      "name": "Baseline (copy)",
+      "description": "Org baseline",
+      "platform_name": "Windows",
+      "enabled": false,
+      "created_by": "api-client",
+      "created_timestamp": "2026-03-01T00:00:00Z",
+      "modified_by": "api-client",
+      "modified_timestamp": "2026-03-01T00:00:00Z",
+      "groups": [],
+      "ioa_rule_groups": [],
+      "prevention_settings": []
+    }
+  ]
+}

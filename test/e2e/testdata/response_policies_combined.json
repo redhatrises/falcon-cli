@@ -1,0 +1,25 @@
+{
+  "meta": {"query_time": 0.01, "trace_id": "trace-4", "pagination": {"offset": 0, "limit": 5000, "total": 1}},
+  "errors": [],
+  "resources": [
+    {
+      "id": "cccc0000000000000000000000000001",
+      "cid": "cid00000000000000000000000000001",
+      "name": "RTR Responders",
+      "description": "Allow responders to run scripts",
+      "platform_name": "Mac",
+      "enabled": true,
+      "created_by": "admin@example.com",
+      "created_timestamp": "2026-01-02T03:04:05Z",
+      "modified_by": "admin@example.com",
+      "modified_timestamp": "2026-02-03T04:05:06Z",
+      "groups": [],
+      "settings": [
+        {"name": "Real Time Response", "settings": [
+          {"id": "RealTimeFunctionality", "name": "Real Time Functionality", "type": "toggle", "value": {"enabled": true}},
+          {"id": "CustomScripts", "name": "Custom Scripts", "type": "toggle", "value": {"enabled": false}}
+        ]}
+      ]
+    }
+  ]
+}

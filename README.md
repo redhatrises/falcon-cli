@@ -4,7 +4,7 @@ A command-line interface for working with the CrowdStrike Falcon platform.
 
 ## Description
 
-The CrowdStrike Falcon CLI provides terminal access to Falcon platform APIs. It supports querying and managing cloud security posture (assets, risks, misconfigurations, compliance, Kubernetes resources, IaC scanning, vulnerabilities, and suppression rules), and authenticating across multiple Falcon clouds and tenants.
+The CrowdStrike Falcon CLI provides terminal access to Falcon platform APIs. It supports querying and managing cloud security posture (assets, risks, misconfigurations, compliance, Kubernetes resources, IaC scanning, vulnerabilities, and suppression rules), exporting and importing endpoint prevention and Real Time Response policies as YAML or JSON files, and authenticating across multiple Falcon clouds and tenants.
 
 Credentials are stored in `~/.falcon/config.yaml` with named profile support. Environment variables prefixed with `FALCON_` are also supported.
 
@@ -34,6 +34,10 @@ falcon fcs risks list
 
 # List Kubernetes clusters
 falcon fcs kubernetes clusters
+
+# Export a prevention policy to a file you can commit, then import it as a new policy
+falcon policies prevention export --name "Baseline" --platform Windows --file baseline.yaml
+falcon policies prevention import --file baseline.yaml --name "Baseline (copy)"
 ```
 
 ## Installation

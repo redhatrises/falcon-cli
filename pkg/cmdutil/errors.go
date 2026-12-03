@@ -89,6 +89,13 @@ var scopeRequirements = map[string]string{
 	"CombinedImageDetail": "Falcon Container Image: Read",
 	// Vulnerabilities
 	"ReadCombinedVulnerabilities": "Falcon Container Image: Read",
+	// Endpoint prevention and Real Time Response policies
+	"QueryCombinedPreventionPolicies": "Prevention policies: Read",
+	"GetPreventionPolicies":           "Prevention policies: Read",
+	"CreatePreventionPolicies":        "Prevention policies: Write",
+	"QueryCombinedRTResponsePolicies": "Response policies: Read",
+	"GetRTResponsePolicies":           "Response policies: Read",
+	"CreateRTResponsePolicies":        "Response policies: Write",
 }
 
 // cwppOperations are served by cwppcontainersecurityapi. A 403 on these

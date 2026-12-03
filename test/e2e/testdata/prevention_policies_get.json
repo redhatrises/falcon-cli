@@ -1,0 +1,29 @@
+{
+  "meta": {"query_time": 0.01, "trace_id": "trace-2"},
+  "errors": [],
+  "resources": [
+    {
+      "id": "aaaa0000000000000000000000000001",
+      "cid": "cid00000000000000000000000000001",
+      "name": "Baseline",
+      "description": "Org baseline",
+      "platform_name": "Windows",
+      "enabled": true,
+      "created_by": "admin@example.com",
+      "created_timestamp": "2026-01-02T03:04:05Z",
+      "modified_by": "admin@example.com",
+      "modified_timestamp": "2026-02-03T04:05:06Z",
+      "groups": [{"id": "group0000000000000000000000000001", "name": "Servers"}],
+      "ioa_rule_groups": [],
+      "prevention_settings": [
+        {"name": "Cloud Machine Learning", "settings": [
+          {"id": "CloudAntiMalware", "name": "Cloud Anti-malware", "type": "mlslider", "description": "Cloud-based ML", "value": {"detection": "MODERATE", "prevention": "CAUTIOUS"}}
+        ]},
+        {"name": "Execution Blocking", "settings": [
+          {"id": "CustomBlacklisting", "name": "Custom Blocking", "type": "toggle", "value": {"enabled": true}},
+          {"id": "PreventSuspiciousProcesses", "name": "Suspicious Processes", "type": "toggle", "value": {"enabled": false}}
+        ]}
+      ]
+    }
+  ]
+}

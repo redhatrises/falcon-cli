@@ -13,6 +13,7 @@ falcon <command> <subcommand> [flags]
 | `falcon auth` | Authenticate with the CrowdStrike Falcon API |
 | `falcon auth config` | Configure API credentials |
 | `falcon fcs` | Manage Falcon Cloud Security resources |
+| `falcon policies` | Manage endpoint prevention and Real Time Response policies |
 | `falcon version` | Display the CLI version |
 
 ## Falcon Cloud Security (`fcs`) subcommands
@@ -30,6 +31,72 @@ falcon <command> <subcommand> [flags]
 | `fcs vulnerabilities list` | List vulnerabilities |
 | `fcs iac list` | List IaC scan results |
 | `fcs doctor` | Check API client permissions |
+
+## Endpoint policies (`policies`) subcommands
+
+`falcon policies` manages Falcon sensor prevention policies and Real Time Response
+policies. It is separate from `falcon fcs policies`, which manages Falcon Cloud
+Security policy rules.
+
+| Subcommand | Description |
+|------------|-------------|
+| `policies prevention list\|get` | List prevention policies, or get them by ID |
+| `policies prevention export` | Write a prevention policy to a YAML or JSON file |
+| `policies prevention import` | Create a new prevention policy from an exported file |
+| `policies response list\|get\|export\|import` | The same commands for Real Time Response policies |
+
+`list` takes `--filter` (FQL), `--sort`, `--limit` (up to 5000) and `--offset`. `list` and `get`
+take the standard `--output`, table and `--grep`/`--sort-by` flags. JSON output includes each
+policy's full settings.
+
+### Policy files
+
+`export` selects a policy with `--id`, or with `--name` (case-insensitive) plus an optional
+`--platform` when the name is used on more than one platform. The file is written to `--file`,
+or to stdout. The format comes from `--format yaml|json`, then from the file extension, and
+is YAML by default.
+
+The file holds only portable settings. IDs, CIDs, timestamps, authors, enabled state, host
+groups and IOA rule groups are left out, so the file can be kept in git and imported into any
+tenant:
+
+```yaml
+apiVersion: falcon-cli/v1
+kind: PreventionPolicy        # or ResponsePolicy
+metadata:
+  name: Baseline
+  description: Org baseline
+spec:
+  platform: Windows           # Windows, Mac or Linux
+  categories:
+    - name: Cloud Machine Learning
+      settings:
+        - id: CloudAntiMalware
+          name: Cloud Anti-malware
+          value:
+            detection: MODERATE
+            prevention: CAUTIOUS
+```
+
+Setting values are copied exactly as the API returns them. The category and setting names
+make the file easier to read and are not sent back on import.
+
+### Importing
+
+`import --file <path>` (or `--file -` for stdin) creates a new policy. Before any API call it
+checks that `kind` matches the subcommand, `apiVersion` is `falcon-cli/v1`, the name and
+platform are present, every setting has an ID and a value, and no setting ID appears twice.
+It also rejects unknown fields.
+
+Import never overwrites. If a policy of the same type already has that name on that platform
+(case-insensitive), the command fails and creates nothing. Use `--name` to import under
+another name. Use `--dry-run` to run every check, including the name check, without creating
+the policy. Import does not enable the policy or assign host groups. An update mode for
+existing policies is not available yet.
+
+Required API scopes: `Prevention policies: Read` (list, get, export) and `Write` (import), or
+`Response policies: Read` / `Write` for the `response` subcommands. Import also needs Read,
+because it checks for an existing policy with the same name.
 
 ## Global Flags
 
@@ -135,4 +202,8 @@ falcon fcs compliance frameworks
 
 # Check API client permissions
 falcon fcs doctor
+
+# Export a prevention policy and import it as a copy
+falcon policies prevention export --name "Baseline" --platform Windows --file baseline.yaml
+falcon policies prevention import --file baseline.yaml --name "Baseline (copy)"
 ```
