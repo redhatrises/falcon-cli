@@ -25,8 +25,10 @@ import (
 
 	"github.com/crowdstrike/falcon-cli/pkg/config"
 	"github.com/crowdstrike/falcon-cli/pkg/iostreams"
+	"github.com/crowdstrike/falcon-cli/pkg/keychain"
 	"github.com/crowdstrike/gofalcon/falcon"
 	"github.com/crowdstrike/gofalcon/falcon/client"
+	"github.com/spf13/viper"
 )
 
 type Factory struct {
@@ -49,10 +51,30 @@ func New(appVersion string) *Factory {
 
 func configFunc() func() (config.Config, error) {
 	return func() (config.Config, error) {
-		config, err := config.NewConfig()
-		return config, err
+		cfg, err := config.NewConfig()
+		if err != nil {
+			return cfg, err
+		}
+		return withKeychainSecret(cfg, viper.GetViper().GetString("profile"))
+	}
+}
+
+// withKeychainSecret fills in the client secret from the OS keychain when the
+// flags, environment and config file did not provide one. The keychain is only
+// read when a client ID is set: without one there is nothing to authenticate,
+// and skipping the lookup keeps commands that need no credentials working on
+// hosts without a usable keychain.
+func withKeychainSecret(cfg config.Config, profile string) (config.Config, error) {
+	if cfg.ClientSecret != "" || cfg.ClientID == "" {
+		return cfg, nil
 	}
 
+	secret, err := keychain.Get(profile)
+	if err != nil {
+		return cfg, err
+	}
+	cfg.ClientSecret = secret
+	return cfg, nil
 }
 
 func falconClientFunc(f *Factory, appVersion string) func() (*client.CrowdStrikeAPISpecification, error) {

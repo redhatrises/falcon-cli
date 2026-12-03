@@ -105,7 +105,23 @@ Or pass them directly:
 falcon auth config --client-id <YOUR_CLIENT_ID> --client-secret <YOUR_CLIENT_SECRET>
 ```
 
-Credentials are stored in `~/.falcon/config.yaml`. You can also use environment variables:
+Profile settings (client ID, CID, cloud, and so on) are stored in `~/.falcon/config.yaml`. The client secret is stored in your OS secret store instead of that file:
+
+- macOS: Keychain
+- Windows: Credential Manager
+- Linux: Secret Service (GNOME Keyring, KWallet, or another provider over D-Bus)
+
+Each profile has its own entry under the service name `falcon-cli`, with the profile name as the account.
+
+If no secret store is available (for example, on a headless Linux host without a Secret Service), `falcon auth config` prints a warning and writes the client secret in plain text to `~/.falcon/config.yaml`. To always use the config file, pass `--insecure-storage`:
+
+```bash
+falcon auth config --insecure-storage
+```
+
+When the CLI looks up the client secret, it uses the first value it finds, in this order: the `--client-secret` flag, the `FALCON_CLIENT_SECRET` environment variable, `client_secret` in the config file, and then the OS secret store for the active profile.
+
+You can also use environment variables:
 
 ```bash
 export FALCON_CLIENT_ID=<YOUR_CLIENT_ID>

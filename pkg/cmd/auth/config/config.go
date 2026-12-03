@@ -39,6 +39,9 @@ type Options struct {
 	IO          *iostreams.IOStreams
 	Config      config.Config
 	Interactive bool
+	// InsecureStorage writes the client secret to the config file instead of
+	// the OS keychain.
+	InsecureStorage bool
 
 	Selector string
 }
@@ -53,16 +56,15 @@ func NewCmdConfig(f *factory.Factory) *cobra.Command {
 		Short: "Configures a profile to use with CrowdStrike Falcon API",
 		Long: templates.LongDesc(`
 		Configure falcon CLI with CrowdStrike Falcon API.
+
+		The client secret is stored in the OS keychain (macOS Keychain, Windows
+		Credential Manager, or the Linux Secret Service). If no keychain is
+		available, or --insecure-storage is set, it is written in plain text to
+		the config file instead.
 		`),
 		Aliases: []string{"login", "init"},
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
-			cfg, err := f.Config()
-			if err != nil {
-				return err
-			}
-			opts.Config = cfg
-
 			if len(args) > 0 {
 				opts.Selector = args[1]
 			}
@@ -75,9 +77,13 @@ func NewCmdConfig(f *factory.Factory) *cobra.Command {
 				`))
 			}
 
-			return configRun(opts)
+			if err := configRun(opts); err != nil {
+				return err
+			}
+			return saveProfile(opts)
 		},
 	}
+	cmd.Flags().BoolVar(&opts.InsecureStorage, "insecure-storage", false, "Save the client secret in plain text in the config file instead of the OS keychain")
 	utils.DisableAuthCheck(cmd)
 
 	return cmd
