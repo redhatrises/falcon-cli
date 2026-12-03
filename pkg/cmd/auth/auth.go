@@ -24,6 +24,7 @@ import (
 	"github.com/spf13/cobra"
 	"k8s.io/kubectl/pkg/util/templates"
 
+	"github.com/crowdstrike/falcon-cli/pkg/cmd/auth/cids"
 	authConfigCmd "github.com/crowdstrike/falcon-cli/pkg/cmd/auth/config"
 	"github.com/crowdstrike/falcon-cli/pkg/factory"
 )
@@ -49,6 +50,7 @@ func NewAuthCmd(f *factory.Factory) *cobra.Command {
 
 	// Add subcommands
 	cmd.AddCommand(authConfigCmd.NewCmdConfig(f))
+	cmd.AddCommand(cids.NewCmdCIDs(f))
 
 	return cmd
 }

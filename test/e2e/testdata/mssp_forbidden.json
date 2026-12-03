@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "query_time": 0.001,
+    "powered_by": "crowdstrike-api-gateway",
+    "trace_id": "00000000-0000-0000-0000-000000000004"
+  },
+  "errors": [{"code": 403, "message": "access denied, authorization failed"}]
+}

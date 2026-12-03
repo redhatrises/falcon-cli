@@ -56,6 +56,9 @@ func ValidateFQLFilter(filter string) error {
 // client but actually call /container-security/* endpoints — they require
 // "Falcon Container Image: Read", NOT "Kubernetes Protection: Read".
 var scopeRequirements = map[string]string{
+	// Flight Control (MSSP) child CIDs
+	"QueryChildren": "Flight Control: Read",
+	"GetChildrenV2": "Flight Control: Read",
 	// Assets
 	"CloudSecurityAssetsQueries":     "CSPM Assessment: Read",
 	"CloudSecurityAssetsEntitiesGet": "CSPM Assessment: Read",
@@ -139,13 +142,18 @@ func StatusCode(err error) (int, bool) {
 }
 
 // HandleAPIError wraps a gofalcon API error with an actionable message.
-// It inspects the HTTP status code (see StatusCode) and maps errors
-// to the specific API scope required or missing tenant features.
+// It inspects the HTTP status code (see StatusCode) and maps errors to the
+// specific API scope required or missing tenant features. When a 401/403
+// happened while a Flight Control member CID was set, it also points at
+// 'falcon auth cids'.
 func HandleAPIError(err error, operation string) error {
 	if err == nil {
 		return nil
 	}
+	return withMemberCIDHint(err, handleAPIError(err, operation))
+}
 
+func handleAPIError(err error, operation string) error {
 	code, ok := StatusCode(err)
 	if !ok {
 		// Not an HTTP API error — return as-is with operation context

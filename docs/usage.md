@@ -12,6 +12,7 @@ falcon <command> <subcommand> [flags]
 |---------|-------------|
 | `falcon auth` | Authenticate with the CrowdStrike Falcon API |
 | `falcon auth config` | Configure API credentials |
+| `falcon auth cids` | List Flight Control (MSSP) child CIDs visible to the API client |
 | `falcon fcs` | Manage Falcon Cloud Security resources |
 | `falcon version` | Display the CLI version |
 
@@ -40,7 +41,7 @@ falcon <command> <subcommand> [flags]
       --cid string             CrowdStrike Customer ID
       --client-id string       OAuth2 Client ID (overrides config)
       --client-secret string   OAuth2 Client Secret (overrides config)
-      --member-cid string      Member CID for MSSP/flight-control
+      --member-cid string      Flight Control (MSSP) child CID to act on (see `falcon auth cids`)
       --base-url string        Override the API base URL
       --verbose                Enable verbose output
 ```
@@ -111,6 +112,34 @@ Credentials are stored in `~/.falcon/config.yaml`. You can also use environment 
 export FALCON_CLIENT_ID=<YOUR_CLIENT_ID>
 export FALCON_CLIENT_SECRET=<YOUR_CLIENT_SECRET>
 ```
+
+## Falcon Flight Control (MSSP)
+
+With an API client created in a Flight Control parent CID, you can run any
+command against a child CID by passing its CID as the member CID:
+
+```bash
+# List the child CIDs this API client can access
+falcon auth cids
+
+# Run a command against one child CID
+falcon fcs assets list --member-cid <CHILD_CID>
+
+# Or set it once for the shell session
+export FALCON_MEMBER_CID=<CHILD_CID>
+```
+
+`falcon auth cids` requires the **Flight Control: Read** scope. It always
+authenticates as the parent CID, so it still works when the configured member
+CID is wrong. It supports `--filter` (FQL, field `cid`), `--sort`, `--output`
+(`table`, `json`, `jsonl`, `toon`), and the client-side `--grep`, `--sort-by`,
+and `--columns` flags.
+
+The member CID is normalized before use: it is lowercased and the two-character
+checksum suffix the Falcon console shows (for example `...cdef-1a`) is removed,
+so you can paste a CID exactly as copied. If a command fails with HTTP 401 or
+403 while a member CID is set, the error suggests running `falcon auth cids` to
+check that the CID is one this API client can access.
 
 ## Examples
 

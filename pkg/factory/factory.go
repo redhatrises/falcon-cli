@@ -23,6 +23,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/crowdstrike/falcon-cli/pkg/cmdutil"
 	"github.com/crowdstrike/falcon-cli/pkg/config"
 	"github.com/crowdstrike/falcon-cli/pkg/iostreams"
 	"github.com/crowdstrike/gofalcon/falcon"
@@ -34,6 +35,11 @@ type Factory struct {
 
 	Config       func() (config.Config, error)
 	FalconClient func() (*client.CrowdStrikeAPISpecification, error)
+	// ParentFalconClient returns a client authenticated as the parent CID,
+	// ignoring any configured Flight Control member CID. Commands that
+	// inspect the parent's child CIDs use it so that a wrong member CID
+	// does not lock them out.
+	ParentFalconClient func() (*client.CrowdStrikeAPISpecification, error)
 }
 
 func New(appVersion string) *Factory {
@@ -41,7 +47,8 @@ func New(appVersion string) *Factory {
 		Config: configFunc(),
 	}
 
-	f.FalconClient = falconClientFunc(f, appVersion) // Depends on Config
+	f.FalconClient = falconClientFunc(f, appVersion, false) // Depends on Config
+	f.ParentFalconClient = falconClientFunc(f, appVersion, true)
 	f.IOStreams = ioStreams()
 
 	return f
@@ -55,16 +62,25 @@ func configFunc() func() (config.Config, error) {
 
 }
 
-func falconClientFunc(f *Factory, appVersion string) func() (*client.CrowdStrikeAPISpecification, error) {
+func falconClientFunc(f *Factory, appVersion string, parentOnly bool) func() (*client.CrowdStrikeAPISpecification, error) {
 	return func() (*client.CrowdStrikeAPISpecification, error) {
 		cfg, err := f.Config()
 
 		if err != nil {
 			return nil, err
 		}
+		if parentOnly {
+			cfg.MemberCID = ""
+		}
 
 		client, err := falcon.NewClient(cfg.APIConfig(appVersion))
-		return client, err
+		if err != nil {
+			return nil, err
+		}
+		if memberCID := config.NormalizeCID(cfg.MemberCID); memberCID != "" {
+			client.SetTransport(cmdutil.NewMemberCIDTransport(client.Transport, memberCID))
+		}
+		return client, nil
 	}
 }
 

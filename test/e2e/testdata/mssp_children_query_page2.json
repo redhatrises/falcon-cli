@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "query_time": 0.01,
+    "pagination": {"offset": 2, "limit": 100, "total": 3},
+    "powered_by": "mssp-api",
+    "trace_id": "00000000-0000-0000-0000-000000000002"
+  },
+  "resources": [
+    "3333333333333333333333333333333c"
+  ],
+  "errors": []
+}

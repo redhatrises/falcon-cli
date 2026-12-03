@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "query_time": 0.02,
+    "powered_by": "mssp-api",
+    "trace_id": "00000000-0000-0000-0000-000000000003"
+  },
+  "resources": [
+    {
+      "child_cid": "1111111111111111111111111111111a",
+      "child_of": "ffffffffffffffffffffffffffffffff",
+      "checksum": "4f",
+      "name": "Acme Corp",
+      "status": "active",
+      "domains": ["acme.example.com"]
+    },
+    {
+      "child_cid": "2222222222222222222222222222222b",
+      "child_of": "ffffffffffffffffffffffffffffffff",
+      "checksum": "9c",
+      "name": "Globex Inc",
+      "status": "active",
+      "domains": []
+    },
+    {
+      "child_cid": "3333333333333333333333333333333c",
+      "child_of": "ffffffffffffffffffffffffffffffff",
+      "checksum": "07",
+      "name": "Initech",
+      "status": "inactive",
+      "domains": ["initech.example.com", "initech.example.org"]
+    }
+  ],
+  "errors": []
+}
