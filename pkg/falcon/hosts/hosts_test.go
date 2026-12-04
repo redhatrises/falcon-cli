@@ -179,3 +179,91 @@ func TestGet_APIError(t *testing.T) {
 		t.Errorf("Get() error = %v, want it to name PostDeviceDetailsV2", err)
 	}
 }
+
+func TestGet_BadRequest(t *testing.T) {
+	t.Parallel()
+
+	invalidID := func(id string) map[string]any {
+		return map[string]any{"code": 400, "message": "invalid device id [" + id + "]"}
+	}
+	tests := []struct {
+		name    string
+		body    map[string]any
+		raw     string
+		want    []string
+		wantErr string
+	}{
+		{
+			name: "unknown IDs keep the hosts that were found",
+			body: map[string]any{
+				"resources": []map[string]any{{"device_id": "a"}},
+				"errors":    []map[string]any{invalidID("x"), invalidID("y")},
+			},
+			want: []string{"a"},
+		},
+		{
+			name: "only unknown IDs is an empty result",
+			body: map[string]any{"resources": []map[string]any{}, "errors": []map[string]any{invalidID("x")}},
+			want: []string{},
+		},
+		{
+			name:    "another 400 is an error with the API message",
+			body:    map[string]any{"resources": []map[string]any{}, "errors": []map[string]any{{"code": 400, "message": "number of ids over limit of 5000"}}},
+			wantErr: "number of ids over limit of 5000",
+		},
+		{
+			name:    "a 400 mixing unknown IDs and another error is an error",
+			body:    map[string]any{"resources": []map[string]any{{"device_id": "a"}}, "errors": []map[string]any{invalidID("x"), {"code": 400, "message": "boom"}}},
+			wantErr: "boom",
+		},
+		{
+			name:    "a 400 with no errors is an error",
+			body:    map[string]any{"resources": []map[string]any{{"device_id": "a"}}},
+			wantErr: "bad request (HTTP 400)",
+		},
+		{
+			name:    "an undecodable 400 is an error",
+			raw:     "not json",
+			wantErr: "bad request (HTTP 400)",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			c := falcontest.NewClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				if tt.raw != "" {
+					w.Header().Set("Content-Type", "application/json")
+					w.WriteHeader(http.StatusBadRequest)
+					_, _ = w.Write([]byte(tt.raw))
+					return
+				}
+				falcontest.WriteJSON(t, w, http.StatusBadRequest, tt.body)
+			}))
+
+			got, err := hosts.Get(t.Context(), c, []string{"a", "x", "y"})
+			if tt.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+					t.Errorf("Get() error = %v, want it to contain %q", err, tt.wantErr)
+				}
+				if err != nil && !strings.Contains(err.Error(), "PostDeviceDetailsV2") {
+					t.Errorf("Get() error = %v, want it to name PostDeviceDetailsV2", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Get() error = %v", err)
+			}
+			if got == nil {
+				t.Fatal("Get() = nil, want a non-nil slice")
+			}
+			ids := make([]string, len(got))
+			for i, d := range got {
+				ids[i] = *d.DeviceID
+			}
+			if strings.Join(ids, ",") != strings.Join(tt.want, ",") {
+				t.Errorf("Get() device IDs = %v, want %v", ids, tt.want)
+			}
+		})
+	}
+}

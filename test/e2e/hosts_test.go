@@ -93,7 +93,8 @@ func (hs *hostsServer) handle(w http.ResponseWriter, r *http.Request) {
 			fixture = "hosts_combined_last.json"
 		}
 	case r.Method == http.MethodPost && r.URL.Path == hostsDetailsPath:
-		fixture = "hosts_details.json"
+		writeDeviceDetails(w, body)
+		return
 	default:
 		w.WriteHeader(http.StatusNotFound)
 		_, _ = w.Write([]byte(`{"errors":[{"code":404,"message":"not found"}]}`))
@@ -101,6 +102,46 @@ func (hs *hostsServer) handle(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(mustReadFixture(fixture))
+}
+
+// writeDeviceDetails answers PostDeviceDetailsV2 the way the API does: it
+// returns the requested hosts from hosts_details.json and, if any requested ID
+// is unknown, responds HTTP 400 with one "invalid device id [<id>]" error per
+// unknown ID alongside the hosts it found.
+func writeDeviceDetails(w http.ResponseWriter, reqBody []byte) {
+	var req struct {
+		IDs []string `json:"ids"`
+	}
+	_ = json.Unmarshal(reqBody, &req)
+
+	var fixture struct {
+		Meta      json.RawMessage  `json:"meta"`
+		Resources []map[string]any `json:"resources"`
+	}
+	_ = json.Unmarshal(mustReadFixture("hosts_details.json"), &fixture)
+	byID := map[string]map[string]any{}
+	for _, d := range fixture.Resources {
+		if id, ok := d["device_id"].(string); ok {
+			byID[strings.ToLower(id)] = d
+		}
+	}
+
+	resources := []map[string]any{}
+	apiErrors := []map[string]any{}
+	for _, id := range req.IDs {
+		if d, ok := byID[strings.ToLower(id)]; ok {
+			resources = append(resources, d)
+		} else {
+			apiErrors = append(apiErrors, map[string]any{"code": 400, "message": "invalid device id [" + id + "]"})
+		}
+	}
+
+	status := http.StatusOK
+	if len(apiErrors) > 0 {
+		status = http.StatusBadRequest
+	}
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]any{"meta": fixture.Meta, "resources": resources, "errors": apiErrors})
 }
 
 // denyAll makes every subsequent request return HTTP 403.
@@ -276,6 +317,13 @@ var _ = Describe("falcon hosts", Label("hosts"), func() {
 			Expect(err).NotTo(HaveOccurred(), out+errOut)
 			Expect(out).To(ContainSubstring("web-prod-01"))
 			Expect(out).To(ContainSubstring("Ubuntu 22.04"))
+			Expect(errOut).To(ContainSubstring("Not found: ffffffffffff4fff8fffffffffffffff"))
+		})
+
+		It("reports every ID as not found when none of them match a host", func() {
+			out, errOut, err := runHosts(f, stdout, stderr, "get", "ffffffffffff4fff8fffffffffffffff", "--output", "json")
+			Expect(err).NotTo(HaveOccurred(), out+errOut)
+			Expect(strings.TrimSpace(out)).To(Equal("[]"))
 			Expect(errOut).To(ContainSubstring("Not found: ffffffffffff4fff8fffffffffffffff"))
 		})
 
