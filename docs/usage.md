@@ -213,6 +213,20 @@ export FALCON_CLIENT_ID=<YOUR_CLIENT_ID>
 export FALCON_CLIENT_SECRET=<YOUR_CLIENT_SECRET>
 ```
 
+## Errors and Exit Codes
+
+A failing command prints one `Error: ...` message to stderr. Usage errors also print the command's usage after the message. Other errors print only the message.
+
+| Code | Meaning |
+|------|---------|
+| `0` | Success |
+| `1` | The command ran and failed, e.g. an API error, a network error or an unreadable config file |
+| `2` | Usage error: an unknown flag or command, a missing or invalid argument, a missing required flag, an invalid `--filter`, or a flag value out of range |
+| `3` | Cancelled by the user, e.g. Ctrl-C at an interactive prompt |
+| `4` | Authentication failed: no credentials are configured, or the API rejected them with HTTP 401 |
+
+A client ID and secret that the token exchange rejects exit with `1`, not `4`.
+
 ## Examples
 
 ```bash

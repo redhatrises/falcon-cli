@@ -32,15 +32,44 @@ import (
 	"github.com/MakeNowJust/heredoc"
 	"github.com/crowdstrike/falcon-cli/internal/version"
 	"github.com/crowdstrike/falcon-cli/pkg/cmd/root"
+	"github.com/crowdstrike/falcon-cli/pkg/cmdutil"
 	"github.com/crowdstrike/falcon-cli/pkg/config"
 	"github.com/crowdstrike/falcon-cli/pkg/factory"
+	"github.com/crowdstrike/falcon-cli/pkg/falcon"
 	"github.com/crowdstrike/falcon-cli/pkg/utils"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 )
 
-func Run() error {
+// Exit codes returned by Run.
+const (
+	exitOK     = 0
+	exitError  = 1 // the command ran and failed
+	exitUsage  = 2 // bad flag, argument or subcommand
+	exitCancel = 3 // the user cancelled, e.g. Ctrl-C at a prompt
+	exitAuth   = 4 // no credentials, or the API rejected them
+)
+
+// errNoCredentials is returned when a command that needs the Falcon API runs
+// without a client ID and secret.
+var errNoCredentials = errors.New(strings.TrimSpace(heredoc.Doc(`
+	Authentication is required for this command. Please use 'falcon auth config' to configure your credentials.
+
+	For more information, run: 'falcon auth config --help'
+	`)))
+
+// runtimeError marks an error returned once a command started running, as
+// opposed to one Cobra raised while parsing flags and arguments.
+type runtimeError struct{ err error }
+
+func (e *runtimeError) Error() string { return e.err.Error() }
+
+func (e *runtimeError) Unwrap() error { return e.err }
+
+// Run runs the falcon command named by os.Args, prints any error once to
+// stderr, and returns the process exit code.
+func Run() int {
 	cmdFactory := factory.New(version.Version)
 	rootCmd := root.NewCmdRoot(cmdFactory, version.Version)
 
@@ -63,7 +92,7 @@ func Run() error {
 
 		//Do auth check if the command requires authentication
 		if utils.IsAuthCheckEnabled(cmd) && !utils.CheckAuth(cfg) {
-			return errors.New(authHelp())
+			return errNoCredentials
 		}
 
 		setupLogging(stderr, viper.GetBool("verbose"))
@@ -71,7 +100,63 @@ func Run() error {
 		return nil
 	}
 
-	return rootCmd.Execute()
+	return execute(rootCmd, stderr)
+}
+
+// execute runs rootCmd, writes any error to stderr and returns the exit code.
+// It takes over error printing from Cobra, which would otherwise print the
+// usage text after every error, including API failures.
+func execute(rootCmd *cobra.Command, stderr io.Writer) int {
+	markRuntimeErrors(rootCmd)
+
+	cmd, err := rootCmd.ExecuteC()
+	if err == nil {
+		return exitOK
+	}
+
+	var flagErr *cmdutil.FlagError
+	var rtErr *runtimeError
+	switch {
+	case errors.Is(err, cmdutil.ErrCancel):
+		return exitCancel
+	case errors.Is(err, errNoCredentials), errors.Is(err, falcon.ErrUnauthorized):
+		fmt.Fprintln(stderr, "Error:", err)
+		return exitAuth
+	case errors.As(err, &flagErr), !errors.As(err, &rtErr):
+		// Cobra's own flag, argument and subcommand errors carry no marker.
+		fmt.Fprintf(stderr, "Error: %v\n\n%s", err, cmd.UsageString())
+		return exitUsage
+	default:
+		fmt.Fprintln(stderr, "Error:", err)
+		return exitError
+	}
+}
+
+// markRuntimeErrors silences Cobra's error and usage output on cmd and its
+// subcommands, and wraps their RunE and PersistentPreRunE so that the errors
+// they return are runtimeErrors. An error without the mark came from Cobra's
+// flag, argument or required-flag checks (or a PreRunE flag validator), and
+// is a usage error.
+func markRuntimeErrors(cmd *cobra.Command) {
+	cmd.SilenceErrors = true
+	cmd.SilenceUsage = true
+	cmd.RunE = markErrors(cmd.RunE)
+	cmd.PersistentPreRunE = markErrors(cmd.PersistentPreRunE)
+	for _, c := range cmd.Commands() {
+		markRuntimeErrors(c)
+	}
+}
+
+func markErrors(fn func(*cobra.Command, []string) error) func(*cobra.Command, []string) error {
+	if fn == nil {
+		return nil
+	}
+	return func(cmd *cobra.Command, args []string) error {
+		if err := fn(cmd, args); err != nil {
+			return &runtimeError{err: err}
+		}
+		return nil
+	}
 }
 
 // setupLogging makes a text handler on w the default slog logger, at debug
@@ -169,12 +254,4 @@ func bindFlags(cmd *cobra.Command, v *viper.Viper) error {
 	})
 
 	return nil
-}
-
-func authHelp() string {
-	return heredoc.Doc(`
-		Authentication is required for this command. Please use 'falcon auth config' to configure your credentials.
-
-		For more information, run: 'falcon auth config --help'
-		`)
 }

@@ -92,6 +92,30 @@ func TestHandleAPIError_Nil(t *testing.T) {
 	}
 }
 
+func TestHandleAPIError_Unauthorized(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{"generic 401", runtime.NewAPIError("op", nil, 401), true},
+		{"typed 401", cloud_security_detections.NewCspmEvaluationsIomQueriesUnauthorized(), true},
+		{"403", runtime.NewAPIError("op", nil, 403), false},
+		{"plain error", errors.New("boom"), false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := errors.Is(HandleAPIError(tt.err, iomQueries), ErrUnauthorized); got != tt.want {
+				t.Errorf("errors.Is(HandleAPIError(), ErrUnauthorized) = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestHandleAPIError_KeepsChainForPlainErrors(t *testing.T) {
 	t.Parallel()
 	base := errors.New("boom")

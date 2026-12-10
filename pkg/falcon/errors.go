@@ -113,6 +113,10 @@ var filterHints = map[string]string{
 		"privileged, running_as_root, allow_privilege_escalation, image_name",
 }
 
+// ErrUnauthorized is wrapped by the error HandleAPIError returns for an HTTP
+// 401, so callers can detect rejected credentials with errors.Is.
+var ErrUnauthorized = errors.New("authentication failed (HTTP 401)")
+
 // StatusCode returns the HTTP status code carried by a gofalcon error.
 // gofalcon returns a generated typed response (e.g.
 // *cloud_security_detections.CspmEvaluationsIomQueriesForbidden) for status
@@ -145,10 +149,10 @@ func HandleAPIError(err error, operation string) error {
 
 	switch {
 	case code == 401:
-		return fmt.Errorf("%s: authentication failed (HTTP 401)\n"+
+		return fmt.Errorf("%s: %w\n"+
 			"  Check that FALCON_CLIENT_ID and FALCON_CLIENT_SECRET are correct.\n"+
 			"  For non-US-1 regions, set FALCON_BASE_URL (e.g. https://api.eu-1.crowdstrike.com).\n"+
-			"  Run 'falcon --help' to see all credential options", operation)
+			"  Run 'falcon --help' to see all credential options", operation, ErrUnauthorized)
 
 	case code == 403:
 		if scope, ok := scopeRequirements[operation]; ok {

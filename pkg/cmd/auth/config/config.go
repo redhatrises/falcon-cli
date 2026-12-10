@@ -24,7 +24,9 @@ import (
 	"errors"
 
 	"github.com/AlecAivazis/survey/v2"
+	"github.com/AlecAivazis/survey/v2/terminal"
 	"github.com/MakeNowJust/heredoc"
+	"github.com/crowdstrike/falcon-cli/pkg/cmdutil"
 	"github.com/crowdstrike/falcon-cli/pkg/config"
 	"github.com/crowdstrike/falcon-cli/pkg/factory"
 	"github.com/crowdstrike/falcon-cli/pkg/iostreams"
@@ -132,6 +134,9 @@ func configRun(opts *Options) error {
 	}
 
 	err := survey.Ask(qs, &opts.Config)
+	if errors.Is(err, terminal.InterruptErr) {
+		return cmdutil.ErrCancel
+	}
 
 	// TODO: Validate and write config
 
